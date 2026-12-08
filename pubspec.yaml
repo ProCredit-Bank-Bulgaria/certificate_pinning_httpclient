@@ -1,11 +1,11 @@
 name: certificate_pinning_httpclient
 description: An implementation of Dart's HttpClient with certificate pinning against SPKI hashes.
-version: 0.0.4
+version: 0.0.5
 repository: https://github.com/sebkoller/certificate_pinning_httpclient
 
 environment:
-  sdk: ">=2.17.0 <3.0.0"
-  flutter: ">=3.0.0"
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.41.0"
 
 dependencies:
   asn1lib: ^1.5.3
