@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:pem/pem.dart';
 
-final Logger _log = Logger();
+// No stack trace frames are printed: they only add noise to the log output of this plugin.
+final Logger _log = Logger(printer: PrettyPrinter(methodCount: 0));
 
 class _CertificatePinningService {
   // logging tag
@@ -62,23 +63,23 @@ class _CertificatePinningService {
     }
 
     // collect only those certificates for pinning that match valid pin
-    final info = StringBuffer("Certificate chain for $url: ");
-    bool isFirst = true;
     final List<Uint8List> hostPinCerts = [];
+    final List<String> serverSpkiHashes = [];
     for (final cert in hostCertificates) {
       final Uint8List serverSpkiSha256Digest =
           Uint8List.fromList(_spkiSha256Digest(cert).bytes);
-      if (!isFirst) info.write(", ");
-      isFirst = false;
-      info.write(base64.encode(serverSpkiSha256Digest));
+      serverSpkiHashes.add(base64.encode(serverSpkiSha256Digest));
       for (final pin in validPins) {
         if (_listEquals(base64.decode(pin), serverSpkiSha256Digest)) {
           hostPinCerts.add(cert);
-          info.write(" pinned");
         }
       }
     }
-    _log.d("$_tag: $info");
+    if (hostPinCerts.isEmpty) {
+      // log the chain only when no certificate matches, as then its hashes are what is needed to diagnose the failure
+      _log.w(
+          "$_tag: No certificate matches the pins for $url. Certificate chain SPKI hashes: ${serverSpkiHashes.join(", ")}");
+    }
     return hostPinCerts;
   }
 
@@ -105,8 +106,6 @@ class _CertificatePinningService {
           const AsciiEncoder().convert(pemCertificate);
       securityContext.setTrustedCertificatesBytes(pemCertificatesBytes);
     }
-    _log.d(
-        "$_tag: Pinned security context with ${pinCerts.length} trusted certs, from ${validPins.length} possible pins");
     return securityContext;
   }
 

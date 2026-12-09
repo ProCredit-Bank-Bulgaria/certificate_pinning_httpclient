@@ -10,10 +10,10 @@ A Flutter plugin that uses certificate pinning via SPKI hashes.
   s.source           = { :http => 'https://github.com/sebkoller/certificate_pinning_httpclient' }
   s.homepage         = 'https://github.com/sebkoller/certificate_pinning_httpclient'
   # s.documentation_url = ''
-  s.source_files = 'Classes/**/*'
-  s.public_header_files = 'Classes/**/*.h'
+  s.source_files = 'certificate_pinning_httpclient/Sources/certificate_pinning_httpclient/**/*.swift'
   s.dependency 'Flutter'
-  s.platform = :ios, '10.0'
+  s.platform = :ios, '16.6'
   # Flutter.framework does not contain an i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
+  s.swift_version = '5.0'
 end
